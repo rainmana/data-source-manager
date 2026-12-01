@@ -143,3 +143,7 @@ When a collector is started via the API:
 5. On abort, the batch status becomes `ABORTED`.
 
 Batches can be viewed, filtered, and managed through the `/batch` API endpoints.
+
+## Local research prototype
+
+The [offline list-page research collector](../src/collectors/impl/research/README.md) builds a model ballot from links on a saved page and previews its selections with provenance. It is available through a local command only.
