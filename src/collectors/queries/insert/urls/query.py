@@ -1,3 +1,4 @@
+from asyncpg.exceptions import UniqueViolationError
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -29,22 +30,21 @@ class InsertURLsQueryBuilder(QueryBuilderBase):
             url_info.url = clean_url(url_info.url)
             url_info.batch_id = self.batch_id
             try:
-                async with session.begin_nested() as sp:
+                async with session.begin_nested():
                     url_id = await rm.insert_url(url_info)
-                    url_mappings.append(
-                        SimpleURLMapping(
-                            url_id=url_id,
-                            url=url_info.url
-                        )
-                    )
-            except IntegrityError:
-                sp.rollback()
+            except IntegrityError as error:
+                if getattr(error.orig, "sqlstate", None) != UniqueViolationError.sqlstate:
+                    raise
                 orig_url_info = await rm.get_url_info_by_url(url_info.url)
+                if orig_url_info is None:
+                    raise
                 duplicate_info = DuplicateInsertInfo(
                     batch_id=self.batch_id,
                     original_url_id=orig_url_info.id
                 )
                 duplicates.append(duplicate_info)
+            else:
+                url_mappings.append(SimpleURLMapping(url_id=url_id, url=url_info.url))
         await rm.insert_duplicates(duplicates)
 
         return InsertURLsInfo(
