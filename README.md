@@ -33,6 +33,7 @@ Note: accessing API endpoints requires a valid Bearer token from the Data Source
 | [Development Guide](docs/development.md) | Local setup, environment variables, common workflows |
 | [Testing Guide](docs/testing.md) | Running tests, CI pipeline, writing new tests |
 | [Deployment](docs/deployment.md) | Docker, Alembic migrations, DS App synchronization |
+| [Independent archive RFC and local demo](archive_prototype/README.md) | Proposed custody of selected raw response bodies and synthetic restore experiment |
 | [Collectors](docs/collectors.md) | Collector architecture and how to build new ones |
 | [Environment Variables](ENV.md) | Full reference for all env vars and feature flags |
 
