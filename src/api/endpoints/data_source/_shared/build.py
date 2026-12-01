@@ -1,12 +1,15 @@
-from sqlalchemy import Select, select, and_
+from sqlalchemy import Select, select, and_, func
 from sqlalchemy.orm import selectinload
 
 from src.db.models.impl.flag.url_validated.enums import URLType
 from src.db.models.impl.flag.url_validated.sqlalchemy import FlagURLValidated
 from src.db.models.impl.link.batch_url.sqlalchemy import LinkBatchURL
 from src.db.models.impl.url.core.sqlalchemy import URL
+from src.db.models.impl.url.html.content.enums import HTMLContentType
+from src.db.models.impl.url.html.content.sqlalchemy import URLHTMLContent
 from src.db.models.impl.url.optional_ds_metadata.sqlalchemy import URLOptionalDataSourceMetadata
 from src.db.models.impl.url.record_type.sqlalchemy import URLRecordType
+from src.db.models.materialized_views.url_health.content import MAX_HEALTH_TITLE_LENGTH
 from src.db.models.materialized_views.url_health.sqlalchemy import URLHealthMaterializedView
 
 
@@ -41,6 +44,7 @@ def build_data_source_get_query() -> Select:
             URLOptionalDataSourceMetadata.access_notes,
             URLOptionalDataSourceMetadata.access_types,
 
+            func.substr(URLHTMLContent.content, 1, MAX_HEALTH_TITLE_LENGTH + 1).label("health_title"),
             URLHealthMaterializedView.health,
             URLHealthMaterializedView.code,
             URLHealthMaterializedView.status_code,
@@ -74,6 +78,13 @@ def build_data_source_get_query() -> Select:
         .outerjoin(
             URLHealthMaterializedView,
             URLHealthMaterializedView.url_id == URL.id,
+        )
+        .outerjoin(
+            URLHTMLContent,
+            and_(
+                URLHTMLContent.url_id == func.coalesce(URLHealthMaterializedView.redirect_url_id, URL.id),
+                URLHTMLContent.content_type == HTMLContentType.TITLE.value,
+            ),
         )
         .options(
             selectinload(URL.confirmed_agencies),

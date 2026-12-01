@@ -5,6 +5,7 @@ from src.db.models.impl.link.batch_url.sqlalchemy import LinkBatchURL
 from src.db.models.impl.url.core.sqlalchemy import URL
 from src.db.models.impl.url.optional_ds_metadata.sqlalchemy import URLOptionalDataSourceMetadata
 from src.db.models.impl.url.record_type.sqlalchemy import URLRecordType
+from src.db.models.materialized_views.url_health.content import classify_url_content
 from src.db.models.materialized_views.url_health.sqlalchemy import URLHealthMaterializedView
 
 
@@ -21,6 +22,14 @@ def process_data_source_get_mapping(
     health_value = mapping[URLHealthMaterializedView.health]
     if health_value is not None:
         url_health = DataSourceURLHealthResponse(
+            source_url=url.full_url,
+            content_signal=classify_url_content(
+                source_url=url.full_url,
+                status_code=mapping[URLHealthMaterializedView.status_code],
+                redirect_url=mapping[URLHealthMaterializedView.redirect_url],
+                redirect_status_code=mapping[URLHealthMaterializedView.redirect_status_code],
+                title=mapping["health_title"],
+            ),
             value=health_value,
             code=mapping[URLHealthMaterializedView.code],
             http_status_code=mapping[URLHealthMaterializedView.status_code],

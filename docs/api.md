@@ -125,6 +125,18 @@ Manage validated data sources and their agency associations.
 | POST | `/data-sources/{url_id}/agencies/{agency_id}` | Link an agency to a data source |
 | DELETE | `/data-sources/{url_id}/agencies/{agency_id}` | Unlink an agency from a data source |
 
+The list and detail GET responses include an advisory `url_health.content_signal`. It uses the source and redirect URLs as stored (`source_url`, `redirect_url`), probe status codes and the saved title of the final page. Reading it makes no network requests.
+
+The health view selects the latest stored redirect link. Probes and titles are collected separately, and URL normalization can combine destinations that differ only by fragment. The signal describes these stored observations.
+
+| Signal | Evidence |
+|--------|----------|
+| `possible_homepage_redirect` | A redirect from a specific path ended at HTTP 200 on the same hostname at the root or a common homepage path, without a query or fragment. A reviewer should check whether the homepage still provides the resource. |
+| `redirect_preserves_resource_path` | A redirect ended at HTTP 200 with the same specific path, query and fragment. This can indicate a useful move to a new host. |
+| `possible_soft_404_title` | The final status was HTTP 200 and a complete title segment matched a missing-page message such as “404 Not Found” or “Page Not Found”. |
+| `no_missing_page_title_match` | A direct HTTP 200 response had an available title without a recognized missing-page message. Missing content that appears only in the body or in another language may go undetected. |
+| `inconclusive` | The saved evidence is insufficient. Examples include a redirect from a query-only source URL, a dedicated portal on another host, a redirect loop, a transient failure, or a direct response without a usable title. |
+
 ---
 
 ### Locations (`/locations`)

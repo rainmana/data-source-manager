@@ -5,12 +5,15 @@ from pydantic import BaseModel
 from src.core.enums import RecordType
 from src.db.models.impl.url.optional_ds_metadata.enums import AgencyAggregationEnum, UpdateMethodEnum, \
     RetentionScheduleEnum, AccessTypeEnum
+from src.db.models.materialized_views.url_health.content import URLContentSignal
 from src.db.models.materialized_views.url_health.enums import URLHealthViewEnum
 
 
 class DataSourceURLHealthResponse(BaseModel):
     value: URLHealthViewEnum
     code: int
+    source_url: str | None = None
+    content_signal: URLContentSignal = URLContentSignal.INCONCLUSIVE
     http_status_code: int | None = None
     redirect_url_id: int | None = None
     redirect_url: str | None = None

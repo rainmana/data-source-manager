@@ -58,6 +58,7 @@ async def test_get(readonly_helper: ReadOnlyTestHelper):
             url_health=DataSourceURLHealthResponse(
                 value=URLHealthViewEnum.BROKEN,
                 code=300,
+                source_url="https://read-only-ds.com/",
                 http_status_code=None,
                 redirect_url_id=None,
                 redirect_url=None,
