@@ -72,7 +72,7 @@ The GitHub Actions workflow (`.github/workflows/test_app.yml`) runs on every pul
 
 The pipeline has a 20-minute timeout.
 
-A separate workflow (`.github/workflows/python_checks.yml`) runs flake8 linting via reviewdog on pull requests. These are advisory warnings and do not block merges.
+A separate workflow (`.github/workflows/python_checks.yml`) runs flake8 on pull requests, including those from forks. Open the **Lint** job log to review advisory findings and totals by rule.
 
 For local lint checks before commit, use `prek`:
 

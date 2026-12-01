@@ -59,7 +59,7 @@ Thank you for your interest in contributing to this project! Please follow these
 
 ## Code Quality
 
-Linting runs via flake8 in GitHub Actions (`python_checks.yml`) and posts advisory review comments (non-blocking).
+GitHub Actions runs flake8 on pull requests, including those from forks. The **Lint** job log lists advisory findings and totals by rule.
 
 To run the same lint checks before committing, install and use the `prek` pre-commit hook runner:
 
@@ -70,5 +70,3 @@ uv run prek install
 # run hooks on all files
 uv run prek run --all-files
 ```
-
-Note: `python_checks.yml` only runs on pull requests from within the repo, not from forks.

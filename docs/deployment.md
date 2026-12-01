@@ -118,9 +118,4 @@ Runs on every pull request:
 
 ### Lint Pipeline (`.github/workflows/python_checks.yml`)
 
-Runs on every pull request:
-- Runs flake8 via reviewdog.
-- Posts advisory warnings as PR comments.
-- Does **not** block merges.
-
-Note: `python_checks.yml` only works on pull requests from branches within the repo, not from forks.
+Runs flake8 on pull requests using read-only repository access. Lint findings appear in the **Lint** job log and are advisory.
